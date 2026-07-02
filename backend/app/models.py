@@ -227,3 +227,20 @@ class ReviewPublic(ReviewBase):
     model_config = {"from_attributes": True}
 
 
+class JobMessageBase(BaseModel):
+    content: str
+
+class JobMessageCreate(JobMessageBase):
+    pass
+
+class JobMessageUpdate(BaseModel):
+    content: str
+
+class JobMessagePublic(JobMessageBase):
+    id: int
+    job_id: int
+    sender_id: int
+    created_at: datetime
+    edited_at: Optional[datetime] = None
+    
+    model_config = {"from_attributes": True}

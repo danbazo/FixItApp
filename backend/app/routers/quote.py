@@ -128,3 +128,19 @@ def delete_quote(quote_id: int, db: Session = Depends(get_db), current_user: Use
 
     crud_quote.delete_quote(db, quote)
     return {"ok": True}
+
+@detail_router.post("/{quote_id}/complete", response_model=QuotePublic)
+def complete_quote(quote_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    quote = crud_quote.get_quote(db, quote_id)
+    if not quote:
+        raise HTTPException(404, "Quote not found")
+
+    technician = crud_tech.get_tech_user(db, current_user.id)
+    if not technician or quote.technician_id != technician.id:
+        raise HTTPException(403, "Only the assigned technician can mark this as completed")
+
+    if quote.status != "accepted":
+        raise HTTPException(400, "Only an accepted quote can be marked as completed")
+
+    job = crud_job.get_job(db, quote.job_id)
+    return crud_quote.complete_quote(db, quote, job)

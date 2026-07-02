@@ -138,6 +138,7 @@ class Job(Base):
     address = relationship("Address")
     quotes = relationship("Quote", back_populates="job")
     invitations = relationship("JobInvitation", back_populates="job")
+    messages=relationship("JobMessage", back_populates="job")
 
 
 class Quote(Base):
@@ -205,3 +206,17 @@ class JobInvitation(Base):
 
     job = relationship("Job", back_populates="invitations")
     technician = relationship("Technician")
+
+class JobMessage (Base):
+    __tablename__ = "job_messages"
+
+    id = Column(Integer, primary_key=True)
+    job_id = Column(Integer, ForeignKey("jobs.id"), nullable=False)
+    sender_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+
+    content=Column(String, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    edited_at=Column(DateTime, nullable=True)
+
+    job = relationship("Job", back_populates="messages")
+    sender = relationship("User")

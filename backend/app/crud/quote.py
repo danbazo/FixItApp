@@ -82,3 +82,10 @@ def accept_quote(db: Session, db_quote: Quote, db_job: Job):
 def delete_quote(db: Session, db_quote: Quote):
     db.delete(db_quote)
     db.commit()
+
+def complete_quote(db: Session, db_quote: Quote, db_job: Job):
+    db_quote.status = "completed"
+    db_job.status = "finished"
+    db.commit()
+    db.refresh(db_quote)
+    return db_quote

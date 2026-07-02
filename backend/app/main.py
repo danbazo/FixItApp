@@ -4,7 +4,9 @@ from app.database import engine, Base
 
 from app import db_models
 
-from app.routers import user, auth, certification, technician, category, address, job, quote
+from app.routers import user, auth, certification, technician, category, address, job, quote,job_message, review
+
+
 
 app=FastAPI()
 
@@ -17,6 +19,9 @@ app.include_router(address.router)
 app.include_router(job.router)
 app.include_router(quote.router)
 app.include_router(quote.detail_router)
+app.include_router(job_message.router)
+app.include_router(review.router)
+app.include_router(review.technician_router)
 
 @app.get("/health")
 def health():
