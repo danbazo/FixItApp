@@ -143,6 +143,7 @@ class TechnicianPublic(TechnicianBase):
     work_zones_ids:list[int]
     categories_ids:list[int]
     rating:float
+    rating_count: int
     certifications: list[CertificationPublic] = []
     model_config = {"from_attributes": True}
 
@@ -242,5 +243,5 @@ class JobMessagePublic(JobMessageBase):
     sender_id: int
     created_at: datetime
     edited_at: Optional[datetime] = None
-    
+
     model_config = {"from_attributes": True}

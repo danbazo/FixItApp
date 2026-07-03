@@ -2,6 +2,7 @@ from xml.dom import NotFoundErr
 from sqlalchemy.orm import Session
 from app.db_models import User,Technician,TechnicianCategory,TechnicianWorkZone
 from app.models import TechnicianCreate,TechnicianUpdate
+from app.crud import review as crud_review
 
 def create_tech(db: Session, technician: TechnicianCreate, user_id: int):
 
@@ -129,12 +130,14 @@ def get_matching_technicians(db: Session, category_id: int, neighborhood_id: int
         TechnicianWorkZone.neighborhood_id == neighborhood_id
     ).distinct().all()
 
-def to_public_dict(technician: Technician) -> dict:
+def to_public_dict(db: Session, technician: Technician) -> dict:
+    rating, rating_count = crud_review.get_technician_rating(db, technician.id)
     return {
         "id": technician.id,
         "user_id": technician.user_id,
         "description": technician.description,
-        "rating": technician.rating,
+        "rating": rating,
+        "rating_count": rating_count,
         "work_zones_ids": [wz.neighborhood_id for wz in technician.work_zones],
         "categories_ids": [tc.category_id for tc in technician.categories],
         "certifications": technician.certifications,

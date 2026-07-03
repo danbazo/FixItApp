@@ -1,4 +1,5 @@
 from sqlalchemy.orm import Session
+from sqlalchemy import func
 from app.db_models import Review, Quote
 from app.models import  ReviewCreate,ReviewUpdate
 from datetime import datetime, timezone
@@ -38,3 +39,11 @@ def get_reviews_by_technician(db: Session, technician_id: int):
         .all()
     )
 
+def get_technician_rating(db: Session, technician_id: int):
+    avg_rating, count = (
+        db.query(func.avg(Review.rating), func.count(Review.id))
+        .join(Quote, Review.quote_id == Quote.id)
+        .filter(Quote.technician_id == technician_id)
+        .first()
+    )
+    return (round(avg_rating, 2) if avg_rating is not None else 0.0), (count or 0)
