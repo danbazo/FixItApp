@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 from app.database import get_db
 from app.models import UserCreate, UserPublic, UserUpdate, ChangePassword,TechnicianCreate,TechnicianUpdate, TechnicianPublic
 from app.crud import user as crud_user
@@ -12,7 +13,13 @@ router = APIRouter(prefix="/users", tags=["Users"])
 
 @router.post("/", response_model=UserPublic)
 def create(user: UserCreate, db: Session = Depends(get_db)):
-    return crud_user.create_user(db, user)
+    if crud_user.get_user_by_email(db, user.email):
+        raise HTTPException(status_code=409, detail="Email already registered")
+    try:
+        return crud_user.create_user(db, user)
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Email already registered")
 
 @router.get("/{user_id}", response_model=UserPublic)
 def get(user_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
