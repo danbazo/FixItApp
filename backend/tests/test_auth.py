@@ -59,3 +59,13 @@ def test_register_duplicate_email(client):
     register(client)
     response = register(client)
     assert response.status_code == 409
+
+def test_login_is_case_insensitive_on_email(client):
+    register(client)
+    response = login(client, email="ANA@example.com")
+    assert response.status_code == 200
+
+def test_register_normalizes_email_case(client):
+    register(client, email="Ana@Example.COM")
+    response = register(client, email="ana@example.com")
+    assert response.status_code == 409

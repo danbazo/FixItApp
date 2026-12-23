@@ -1,7 +1,7 @@
 
 from typing import Optional,  List
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 from enum import Enum
 
@@ -65,11 +65,21 @@ class UserBase(BaseModel):
 class UserCreate(UserBase):
     password:str=Field(min_length=8)
 
+    @field_validator("email", mode="after")
+    @classmethod
+    def normalize_email(cls, v):
+        return v.strip().lower()
+
 class UserUpdate(BaseModel):
     first_name: Optional[str]=None
     last_name:Optional[str]=None
     email:Optional[EmailStr]=None
     phone:Optional[str]=None
+
+    @field_validator("email", mode="after")
+    @classmethod
+    def normalize_email(cls, v):
+        return v.strip().lower()
 
 class ChangePassword(BaseModel):
     current_password: str

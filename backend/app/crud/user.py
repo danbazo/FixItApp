@@ -4,7 +4,7 @@ from app.models import UserCreate, UserUpdate, ChangePassword
 from app.security import verify_password, hash_password
 
 def get_user_by_email(db: Session, email: str):
-    return db.query(User).filter(User.email == email).first()
+    return db.query(User).filter(User.email == email.strip().lower()).first()
 
 def create_user(db: Session, user: UserCreate):
     db_user = User(
