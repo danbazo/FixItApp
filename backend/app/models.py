@@ -255,3 +255,27 @@ class JobMessagePublic(JobMessageBase):
     edited_at: Optional[datetime] = None
 
     model_config = {"from_attributes": True}
+
+
+class ProvinceCreate(BaseModel):
+    name: str
+
+class ProvincePublic(ProvinceCreate):
+    id: int
+    model_config = {"from_attributes": True}
+
+class CityCreate(BaseModel):
+    name: str
+    province_id: int
+
+class CityPublic(CityCreate):
+    id: int
+    model_config = {"from_attributes": True}
+
+class NeighborhoodCreate(BaseModel):
+    name: str
+    city_id: int
+
+class NeighborhoodPublic(NeighborhoodCreate):
+    id: int
+    model_config = {"from_attributes": True}

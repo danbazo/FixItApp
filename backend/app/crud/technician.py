@@ -1,6 +1,6 @@
 from xml.dom import NotFoundErr
 from sqlalchemy.orm import Session
-from app.db_models import User,Technician,TechnicianCategory,TechnicianWorkZone
+from app.db_models import User,Technician,TechnicianCategory,TechnicianWorkZone, ServiceCategory, Neighborhood
 from app.models import TechnicianCreate,TechnicianUpdate
 from app.crud import review as crud_review
 
@@ -15,35 +15,30 @@ def create_tech(db: Session, technician: TechnicianCreate, user_id: int):
     if db_user.is_technician:
         raise ValueError("User already has technician profile")
     
-    db_tech = Technician(
-        user_id=db_user.id,
-        description=technician.description,
+    category_ids = set(technician.categories_ids)
+    zone_ids = set(technician.work_zones_ids)
 
-    )
-    db_user.is_technician=True
+    if category_ids:
+        found = db.query(ServiceCategory).filter(ServiceCategory.id.in_(category_ids)).count()
+        if found != len(category_ids):
+            raise ValueError("Category not found")
+    if zone_ids:
+        found = db.query(Neighborhood).filter(Neighborhood.id.in_(zone_ids)).count()
+        if found != len(zone_ids):
+            raise ValueError("Neighborhood not found")
+
+    db_tech = Technician(user_id=db_user.id, description=technician.description)
     db.add(db_tech)
+    db.flush()  # asigna db_tech.id sin cerrar la transacción
+
+    for category_id in category_ids:
+        db.add(TechnicianCategory(technician_id=db_tech.id, category_id=category_id))
+    for neighborhood_id in zone_ids:
+        db.add(TechnicianWorkZone(technician_id=db_tech.id, neighborhood_id=neighborhood_id))
+
+    db_user.is_technician = True
     db.commit()
     db.refresh(db_tech)
-
-    for category_id in technician.categories_ids:
-        db.add(
-            TechnicianCategory(
-                technician_id=db_tech.id,
-                category_id=category_id
-            )
-        )
-
-    for neighborhood_id in technician.work_zones_ids:
-        db.add(
-            TechnicianWorkZone(
-                technician_id=db_tech.id,
-                neighborhood_id=neighborhood_id
-            )
-        )
-
-    db.commit()
-    db.refresh(db_tech)
-
     return db_tech
 
 def get_tech(db: Session, tech_id: int):
